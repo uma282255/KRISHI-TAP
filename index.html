@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2E7D32" />
+  <title>KrishiTap — Tap • Speak • Farm</title>
+  <style>
+    :root {
+      --primary: #2E7D32;
+      --primary-dark: #1B5E20;
+      --primary-soft: #E8F5E9;
+      --safe: #4CAF50;
+      --amber: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --surface: #FFFFFF;
+      --bg: #F8FAFC;
+      --dark-frame: #0F172A;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --border: #CBD5E1;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+      background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px 10px;
+    }
+
+    /* Mobile Phone Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: min(820px, 94vh);
+      background: var(--dark-frame);
+      border-radius: 36px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .phone-screen {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 460px) {
+      body {
+        padding: 0;
+        background: var(--bg);
+      }
+      .phone-frame {
+        max-width: 100%;
+        min-height: 100vh;
+        max-height: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .phone-screen {
+        border-radius: 0;
+      }
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      min-width: 52px;
+      min-height: 48px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .lang-btn:active {
+      transform: scale(0.96);
+    }
+
+    .brand-center {
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      min-height: 48px;
+      min-width: 96px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .sync-pill.pending {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #78350F;
+    }
+
+    .sync-pill.offline-pending {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #7F1D1D;
+    }
+
+    /* Main Scrollable Content */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-safe {
+      background: var(--safe);
+      color: #FFFFFF;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #0F172A;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1.5px solid #A5D6A7;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--text);
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.18);
+    }
+
+    /* Login Screen */
+    .login-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #1B5E20 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .login-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .login-hero h2 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .login-hero p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .phone-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .country-code {
+      min-height: 52px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #F1F5F9;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .otp-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .otp-box.visible {
+      display: flex;
+    }
+
+    /* Home Dashboard */
+    .greeting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .greeting-text {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .farmer-chip {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #A5D6A7;
+    }
+
+    .spray-banner {
+      background: #ECFDF5;
+      border: 2px solid var(--safe);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .spray-banner-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: #064E3B;
+      line-height: 1.35;
+    }
+
+    .speak-btn {
+      min-width: 50px;
+      min-height: 50px;
+      border-radius: 14px;
+      border: 2px solid var(--primary);
+      background: #FFFFFF;
+      font-size: 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .bento-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
+    .bento-tile {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      width: 100%;
+    }
+
+    .bento-tile:active {
+      transform: scale(0.97);
+    }
+
+    .bento-tile.capture-tile {
+      border-left: 5px solid var(--primary);
+    }
+
+    .bento-tile.money-tile {
+      border-left: 5px solid var(--amber);
+    }
+
+    .tile-icon {
+      font-size: 26px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .tile-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 3px;
+    }
+
+    .tile-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .tile-badge {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .tile-badge.amber {
+      background: var(--amber-soft);
+      color: #92400E;
+    }
+
+    /* Subscreen Header */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sub-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Camera & Media Module */
+    .camera-box {
+      background: #0F172A;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E2E8F0;
+      text-align: center;
+    }
+
+    .camera-box video {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .camera-box video.active {
+      display: block;
+    }
+
+    .camera-placeholder {
+      padding: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .camera-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--primary);
+      margin-top: 10px;
+      display: none;
+    }
+
+    .preview-img.visible {
+      display: block;
+    }
+
+    .upload-fallback-label {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: #F8FAFC;
+      padding: 8px 12px;
+      text-align: center;
+    }
+
+    .upload-fallback-label input[type="file"] {
+      display: none;
+    }
+
+    /* Voice Recorder Box */
+    .audio-box {
+      background: #F1F5F9;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .audio-box audio {
+      width: 100%;
+      height: 42px;
+    }
+
+    .rec-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .rec-status.recording {
+      color: var(--danger);
+    }
+
+    /* Loss Proof 3-Shot Slots */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .shot-slot {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 88px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #F8FAFC;
+      overflow: hidden;
+    }
+
+    .shot-slot.filled {
+      border: 2px solid var(--safe);
+      background: #ECFDF5;
+      color: #065F46;
+      padding: 3px;
+    }
+
+    .shot-slot img {
+      width: 100%;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 3px;
+    }
+
+    .gps-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ECFDF5;
+      border: 1.5px solid var(--safe);
+      color: #065F46;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Market Rates & Expenses */
+    .rate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .rate-row:last-child {
+      border-bottom: none;
+    }
+
+    .rate-mandi {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .rate-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .rate-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .expense-total-card {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .expense-total-val {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .expense-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .expense-list-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Forecast Window */
+    .forecast-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .forecast-safe {
+      background: #ECFDF5;
+      border: 1.5px solid var(--safe);
+      color: #065F46;
+    }
+
+    .forecast-warn {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber);
+      color: #78350F;
+    }
+
+    .forecast-danger {
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger);
+      color: #7F1D1D;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 12px 8px;
+      border-top: 1px solid #E2E8F0;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 8px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .bottom-dock.hidden {
+      display: none;
+    }
+
+    .dock-btn {
+      min-width: 76px;
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      border-radius: 12px;
+    }
+
+    .dock-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dock-btn span.icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .mic-fab {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid #FFFFFF;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--safe) 100%);
+      color: #FFFFFF;
+      font-size: 28px;
+      box-shadow: 0 8px 20px rgba(46, 125, 50, 0.42);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -28px;
+      transition: transform 0.12s ease;
+    }
+
+    .mic-fab:active {
+      transform: scale(0.94);
+    }
+
+    /* Modals & Drawers */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-height: 85%;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding-bottom: 10px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .network-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #F1F5F9;
+      border: 1.5px solid var(--border);
+    }
+
+    .queue-item {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: #FFFFFF;
+    }
+
+    .queue-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #E2E8F0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .queue-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .queue-label {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .queue-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .status-PENDING {
+      background: var(--amber-soft);
+      color: #92400E;
+    }
+
+    .status-DONE {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .del-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1.5px solid #FECACA;
+      background: #FEF2F2;
+      color: var(--danger);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Voice Router Chips */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .demo-chip {
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .transcript-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 52px;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 76px;
+      left: 16px;
+      right: 16px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      z-index: 80;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button id="langBtn" class="lang-btn" type="button" aria-label="Switch Language">EN</button>
+        <div class="brand-center">
+          <h1 class="brand-title">KrishiTap</h1>
+          <div id="brandSubtitle" class="brand-subtitle">Tap • Speak • Farm</div>
+        </div>
+        <button id="syncPill" class="sync-pill" type="button" aria-label="Open Offline Queue">🟢 Synced</button>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- 1. Login Screen -->
+        <section id="screen-login" class="screen active">
+          <div class="login-hero">
+            <div class="login-logo">🌱</div>
+            <h2 id="loginTitle">KrishiTap</h2>
+            <p id="loginTagline">Tap • Speak • Farm • Offline-First</p>
+          </div>
+
+          <div class="card">
+            <label for="phoneInput" id="phoneLabel" style="display:block;font-weight:800;font-size:14px;margin-bottom:8px;">Mobile Number</label>
+            <div class="phone-input-wrap">
+              <div class="country-code">+91</div>
+              <input id="phoneInput" class="input-field" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210" />
+            </div>
+
+            <div id="otpBox" class="otp-box">
+              <label for="otpInput" style="font-weight:800;font-size:13px;">Enter Demo OTP (any 4 digits, e.g. 1234)</label>
+              <input id="otpInput" class="input-field" type="text" inputmode="numeric" maxlength="6" placeholder="1234" value="1234" />
+              <button id="verifyOtpBtn" class="btn btn-safe btn-full" type="button">Verify &amp; Enter Dashboard</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+              <button id="otpBtn" class="btn btn-primary btn-full" type="button">Continue with OTP</button>
+              <button id="guestBtn" class="btn btn-outline btn-full" type="button">Continue Offline (Guest)</button>
+            </div>
+          </div>
+
+          <div class="card" style="background:#ECFDF5;border-color:#A5D6A7;">
+            <div style="font-weight:800;font-size:14px;color:#065F46;margin-bottom:4px;">⚡ Built for Zero-Signal Fields</div>
+            <div style="font-size:13px;color:#064E3B;font-weight:600;">
+              Capture leaf photos, voice notes, expenses, and GPS-locked loss proofs offline. Everything syncs when signal returns.
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Bento-Grid Home Dashboard -->
+        <section id="screen-home" class="screen">
+          <div class="greeting-row">
+            <h2 id="homeGreeting" class="greeting-text">Namaste, Farmer!</h2>
+            <span id="farmerBadge" class="farmer-chip">Guest Mode</span>
+          </div>
+
+          <div class="spray-banner">
+            <div id="sprayBannerText" class="spray-banner-text">
+              🟢 Safe to Spray: 4–6 PM (Rain 5% • Wind 8 km/h)
+            </div>
+            <button id="speakAdviceBtn" class="speak-btn" type="button" aria-label="Read advice aloud">🔊</button>
+          </div>
+
+          <div class="bento-grid">
+            <!-- Left Column: Field Capture -->
+            <div class="bento-col">
+              <div id="colFieldLabel" class="col-heading">Field Capture</div>
+
+              <button class="bento-tile capture-tile" type="button" data-nav="input-check">
+                <div class="tile-icon">🧪</div>
+                <div>
+                  <div id="tileInputTitle" class="tile-title">Input Check</div>
+                  <div id="tileInputSub" class="tile-sub">Scan Seed / Pesticide Packet</div>
+                </div>
+                <span class="tile-badge">Camera + QR</span>
+              </button>
+
+              <button class="bento-tile capture-tile" type="button" data-nav="crop-doctor">
+                <div class="tile-icon">🌿</div>
+                <div>
+                  <div id="tileDoctorTitle" class="tile-title">Crop Doctor</div>
+                  <div id="tileDoctorSub" class="tile-sub">Leaf Diagnosis + Voice Note</div>
+                </div>
+                <span class="tile-badge">Photo + Mic</span>
+              </button>
+
+              <button class="bento-tile capture-tile" type="button" data-nav="loss-proof">
+                <div class="tile-icon">📸</div>
+                <div>
+                  <div id="tileLossTitle" class="tile-title">Loss Proof</div>
+                  <div id="tileLossSub" class="tile-sub">3-Shot Insurance Claim Pack</div>
+                </div>
+                <span class="tile-badge">GPS Locked</span>
+              </button>
+            </div>
+
+            <!-- Right Column: Decisions & Money -->
+            <div class="bento-col">
+              <div id="colMoneyLabel" class="col-heading">Decisions &amp; Money</div>
+
+              <button class="bento-tile money-tile" type="button" data-nav="market-rates">
+                <div class="tile-icon">📈</div>
+                <div>
+                  <div id="tileMarketTitle" class="tile-title">Market Rates</div>
+                  <div id="tileMarketSub" class="tile-sub">Mirchi • Guntur ₹18,500/q</div>
+                </div>
+                <span class="tile-badge amber">3 Mandis</span>
+              </button>
+
+              <button class="bento-tile money-tile" type="button" data-nav="expenses">
+                <div class="tile-icon">💰</div>
+                <div>
+                  <div id="tileExpenseTitle" class="tile-title">Expenses</div>
+                  <div id="tileExpenseSub" class="tile-sub">Season: <span id="homeSeasonTotal">₹12,400</span></div>
+                </div>
+                <span class="tile-badge amber">+ ₹1,500 Spray</span>
+              </button>
+
+              <button class="bento-tile money-tile" type="button" data-nav="spray-window">
+                <div class="tile-icon">🌤️</div>
+                <div>
+                  <div id="tileSprayTitle" class="tile-title">Spray Window</div>
+                  <div id="tileSpraySub" class="tile-sub">24h Forecast Summary</div>
+                </div>
+                <span class="tile-badge amber">Best: 4–6 PM</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Input Check Screen -->
+        <section id="screen-input-check" class="screen">
+          <div class="sub-header">
+            <button class="back-btn" type="button" data-nav="home">←</button>
+            <h2 class="sub-title">🧪 Input Check</h2>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Scan Seed / Pesticide Packet</div>
+            <div class="camera-box">
+              <video id="cam-input-check" autoplay playsinline muted></video>
+              <div id="ph-input-check" class="camera-placeholder">Tap "Start Camera" to inspect seed or pesticide packet</div>
+            </div>
+            <div class="camera-controls">
+              <button class="btn btn-primary btn-sm" type="button" onclick="startCamera('input-check')">📷 Start Camera</button>
+              <button class="btn btn-safe btn-sm" type="button" onclick="capturePhoto('input-check')">📸 Capture Photo</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="stopCamera('input-check')" style="grid-column:span 2;">⏹ Stop Camera</button>
+            </div>
+
+            <label class="upload-fallback-label">
+              📁 Or Upload / Take Photo (Fallback)
+              <input type="file" accept="image/*" capture="environment" onchange="handleFileFallback(event, 'input-check')" />
+            </label>
+
+            <img id="prev-input-check" class="preview-img" alt="Packet preview" />
+
+            <div id="inputCheckResult" class="card" style="display:none;margin-top:10px;background:#ECFDF5;border-color:#4CAF50;">
+              <div style="font-weight:800;color:#065F46;">✅ Batch Verified (Offline Check)</div>
+              <div style="font-size:13px;color:#064E3B;font-weight:600;margin-top:4px;">
+                Genuine Agri-Input • Expiry: Nov 2027 • Safe dosage: 2 ml/L water.
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-full" type="button" style="margin-top:10px;" onclick="saveInputCheck()">
+              💾 Save Check to Queue
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. Crop Doctor Screen -->
+        <section id="screen-crop-doctor" class="screen">
+          <div class="sub-header">
+            <button class="back-btn" type="button" data-nav="home">←</button>
+            <h2 class="sub-title">🌿 Crop Doctor</h2>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px;">1. Capture Leaf Photo</div>
+            <div class="camera-box">
+              <video id="cam-crop-doctor" autoplay playsinline muted></video>
+              <div id="ph-crop-doctor" class="camera-placeholder">Point camera at affected leaf</div>
+            </div>
+            <div class="camera-controls">
+              <button class="btn btn-primary btn-sm" type="button" onclick="startCamera('crop-doctor')">📷 Start Camera</button>
+              <button class="btn btn-safe btn-sm" type="button" onclick="capturePhoto('crop-doctor')">📸 Capture Photo</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="stopCamera('crop-doctor')" style="grid-column:span 2;">⏹ Stop Camera</button>
+            </div>
+
+            <label class="upload-fallback-label">
+              📁 Or Upload / Take Leaf Photo (Fallback)
+              <input type="file" accept="image/*" capture="environment" onchange="handleFileFallback(event, 'crop-doctor')" />
+            </label>
+
+            <img id="prev-crop-doctor" class="preview-img" alt="Leaf preview" />
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px;">2. Record Farmer Voice Note</div>
+            <div class="audio-box">
+              <div id="recStatusDoctor" class="rec-status">Ready to record symptom voice note</div>
+              <div style="display:flex;gap:8px;">
+                <button id="recStartDoctor" class="btn btn-amber btn-sm" type="button" style="flex:1;" onclick="startAudioRecording('doctor')">🎙️ Record Note</button>
+                <button id="recStopDoctor" class="btn btn-danger btn-sm" type="button" style="flex:1;" onclick="stopAudioRecording('doctor')" disabled>⏹ Stop</button>
+              </div>
+              <audio id="audioPlayerDoctor" controls style="display:none;"></audio>
+            </div>
+
+            <div id="doctorDiagnosisBox" class="card" style="display:none;margin-top:10px;background:#FEF3C7;border-color:#F59E0B;">
+              <div style="font-weight:800;color:#78350F;">🩺 Preliminary Offline Triage</div>
+              <div style="font-size:13px;color:#78350F;font-weight:600;margin-top:4px;">
+                Possible Chilli Leaf Curl / Thrips stress. Spray neem-based solution during safe window (4–6 PM).
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-full" type="button" style="margin-top:10px;" onclick="saveCropDoctor()">
+              💾 Save Diagnosis to Queue
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Loss Proof Screen -->
+        <section id="screen-loss-proof" class="screen">
+          <div class="sub-header">
+            <button class="back-btn" type="button" data-nav="home">←</button>
+            <h2 class="sub-title">📸 Loss Proof (3-Shot)</h2>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <span id="lossGpsPill" class="gps-pill">📍 GPS: Locking...</span>
+              <span id="lossCountBadge" style="font-size:13px;font-weight:800;color:var(--primary-dark);">0 / 3 Shots</span>
+            </div>
+
+            <div class="shots-grid" style="margin-bottom:10px;">
+              <div id="shotSlot0" class="shot-slot">1. Field Wide</div>
+              <div id="shotSlot1" class="shot-slot">2. Crop Close-up</div>
+              <div id="shotSlot2" class="shot-slot">3. Boundary</div>
+            </div>
+
+            <div class="camera-box">
+              <video id="cam-loss-proof" autoplay playsinline muted></video>
+              <div id="ph-loss-proof" class="camera-placeholder">Capture 3 geo-tagged photos for insurance claim pack</div>
+            </div>
+            <div class="camera-controls">
+              <button class="btn btn-primary btn-sm" type="button" onclick="startCamera('loss-proof')">📷 Start Camera</button>
+              <button class="btn btn-safe btn-sm" type="button" onclick="capturePhoto('loss-proof')">📸 Capture Shot</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="stopCamera('loss-proof')" style="grid-column:span 2;">⏹ Stop Camera</button>
+            </div>
+
+            <label class="upload-fallback-label">
+              📁 Or Add Photo from Gallery / Camera (Fallback)
+              <input type="file" accept="image/*" capture="environment" onchange="handleFileFallback(event, 'loss-proof')" />
+            </label>
+
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-outline btn-sm" type="button" onclick="resetLossShots()">↺ Clear Shots</button>
+              <button class="btn btn-primary btn-sm" type="button" style="flex:1;" onclick="saveLossProof()">🛡️ Save Claim Pack</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Market Rates Screen -->
+        <section id="screen-market-rates" class="screen">
+          <div class="sub-header">
+            <button class="back-btn" type="button" data-nav="home">←</button>
+            <h2 class="sub-title">📈 Market Rates</h2>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-weight:800;font-size:15px;">🌶️ Mirchi (Teja / Guntur)</span>
+              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Cached Today</span>
+            </div>
+
+            <div class="rate-row">
+              <div>
+                <div class="rate-mandi">Guntur Mandi</div>
+                <div class="rate-meta">Grade A • High Demand</div>
+              </div>
+              <div class="rate-price">₹18,500/q</div>
+            </div>
+
+            <div class="rate-row">
+              <div>
+                <div class="rate-mandi">Tenali Mandi</div>
+                <div class="rate-meta">Grade A • Steady</div>
+              </div>
+              <div class="rate-price">₹18,150/q</div>
+            </div>
+
+            <div class="rate-row">
+              <div>
+                <div class="rate-mandi">Ongole Mandi</div>
+                <div class="rate-meta">FAQ • Moderate</div>
+              </div>
+              <div class="rate-price">₹17,900/q</div>
+            </div>
+
+            <button id="priceAlertBtn" class="btn btn-amber btn-full" type="button" style="margin-top:12px;" onclick="togglePriceAlert()">
+              🔔 Set Price Alert (₹19,000/q)
+            </button>
+          </div>
+        </section>
+
+        <!-- 7. Expenses Screen -->
+        <section id="screen-expenses" class="screen">
+          <div class="sub-header">
+            <button class="back-btn" type="button" data-nav="home">←</button>
+            <h2 class="sub-title">💰 Season Expenses</h2>
+          </div>
+
+          <div class="expense-total-card">
+            <div style="font-size:13px;font-weight:700;opacity:0.85;">Running Season Total (Kharif)</div>
+            <div id="expenseTotalDisplay" class="expense-total-val">₹12,400</div>
+            <button class="btn btn-safe btn-full" type="button" style="margin-top:8px;" onclick="addQuickSprayExpense()">
+              ➕ Quick Add ₹1,500 Spray
+            </button>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Recent Entries</div>
+            <div id="expenseList"></div>
+          </div>
+        </section>
+
+        <!-- 8. Spray Window Screen -->
+        <section id="screen-spray-window" class="screen">
+          <div class="sub-header">
+            <button class="back-btn" type="button" data-nav="home">←</button>
+            <h2 class="sub-title">🌤️ 24h Spray Window</h2>
+          </div>
+
+          <div class="card">
+            <div class="forecast-row forecast-safe">
+              <span>🟢 4:00 PM – 6:00 PM</span>
+              <span>Rain 5% • Wind 8 km/h</span>
+            </div>
+            <div class="forecast-row forecast-warn">
+              <span>🟡 6:00 AM – 9:00 AM</span>
+              <span>Dew High • Wind 11 km/h</span>
+            </div>
+            <div class="forecast-row forecast-danger">
+              <span>🔴 12:00 PM – 3:00 PM</span>
+              <span>High Heat 38°C • Drift Risk</span>
+            </div>
+            <div class="forecast-row forecast-danger">
+              <span>🔴 Tonight 9:00 PM+</span>
+              <span>Rain Chance 65%</span>
+            </div>
+            <button class="btn btn-soft btn-full" type="button" onclick="speakSprayAdvice()">
+              🔊 Read 24h Advice Aloud
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        KrishiTap Technologies • Offline-First Prototype
+      </footer>
+
+      <!-- Bottom Dock (hidden on Login) -->
+      <nav id="bottomDock" class="bottom-dock hidden" aria-label="Main Navigation">
+        <button id="dockHomeBtn" class="dock-btn active" type="button" data-nav="home">
+          <span class="icon">🏠</span>
+          <span id="dockHomeLabel">Home</span>
+        </button>
+
+        <button id="dockMicBtn" class="mic-fab" type="button" aria-label="Open Voice Router">
+          🎙️
+        </button>
+
+        <button id="dockQueueBtn" class="dock-btn" type="button">
+          <span class="icon">📦</span>
+          <span id="dockQueueLabel">Queue</span>
+        </button>
+      </nav>
+
+      <!-- Toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <!-- Offline Queue Drawer -->
+      <div id="queueOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Offline Queue Drawer">
+        <div class="drawer">
+          <div class="drawer-header">
+            <h3 class="drawer-title">📦 Offline Queue</h3>
+            <button class="close-btn" type="button" onclick="closeQueueDrawer()">✕</button>
+          </div>
+
+          <div class="network-bar">
+            <button id="networkToggleBtn" class="btn btn-sm btn-safe" type="button" onclick="toggleNetwork()">
+              Network: ONLINE
+            </button>
+            <button class="btn btn-sm btn-primary" type="button" onclick="retrySync()">
+              🔄 Retry Sync
+            </button>
+          </div>
+
+          <div id="queueList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Center Mic Voice Router Modal -->
+      <div id="voiceOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Voice Intent Router">
+        <div class="drawer">
+          <div class="drawer-header">
+            <h3 class="drawer-title">🎙️ Voice Intent Router</h3>
+            <button class="close-btn" type="button" onclick="closeVoiceModal()">✕</button>
+          </div>
+
+          <div style="font-size:13px;font-weight:700;color:var(--text-muted);">
+            Listening locale: <strong id="voiceLocaleBadge">en-IN</strong> • Say "expense", "leaf", "mandi", or "loss"
+          </div>
+
+          <div id="voiceTranscript" class="transcript-box">Tap "Listen" or use a Quick Demo Chip below...</div>
+
+          <div style="display:flex;gap:8px;">
+            <button id="listenBtn" class="btn btn-primary btn-sm" type="button" style="flex:1;" onclick="startSpeechRecognition()">
+              🎙️ Listen (Speech)
+            </button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="stopSpeechRecognition()">
+              ⏹ Stop
+            </button>
+          </div>
+
+          <!-- Quick Demo Chips -->
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">QUICK DEMO CHIPS</div>
+            <div class="chips-wrap">
+              <button class="demo-chip" type="button" onclick="routeVoiceIntent('expense 1500')">"expense 1500"</button>
+              <button class="demo-chip" type="button" onclick="routeVoiceIntent('leaf doctor')">"leaf doctor"</button>
+              <button class="demo-chip" type="button" onclick="routeVoiceIntent('mandi rate')">"mandi rate"</button>
+              <button class="demo-chip" type="button" onclick="routeVoiceIntent('loss proof')">"loss proof"</button>
+            </div>
+          </div>
+
+          <!-- Manual Text Fallback -->
+          <div style="display:flex;gap:8px;">
+            <input id="manualVoiceInput" class="input-field" type="text" placeholder="Type command (e.g. kharchu, aaku, mandi)" />
+            <button class="btn btn-safe btn-sm" type="button" onclick="submitManualIntent()">Go</button>
+          </div>
+
+          <!-- Live Audio Clip Recorder inside Voice Modal -->
+          <div class="audio-box">
+            <div id="recStatusModal" class="rec-status">Record Voice Memo (MediaRecorder)</div>
+            <div style="display:flex;gap:8px;">
+              <button id="recStartModal" class="btn btn-amber btn-sm" type="button" style="flex:1;" onclick="startAudioRecording('modal')">⏺ Record Memo</button>
+              <button id="recStopModal" class="btn btn-danger btn-sm" type="button" style="flex:1;" onclick="stopAudioRecording('modal')" disabled>⏹ Stop</button>
+            </div>
+            <audio id="audioPlayerModal" controls style="display:none;"></audio>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Constants & Storage Keys ---
+    const QUEUE_KEY = 'krishitap_queue';
+    const EXPENSE_KEY = 'krishitap_expenses';
+    const LANGS = ['EN', 'TE', 'HI'];
+
+    const I18N = {
+      EN: {
+        locale: 'en-IN',
+        subtitle: 'Tap • Speak • Farm',
+        greeting: 'Namaste, Farmer!',
+        sprayBanner: '🟢 Safe to Spray: 4–6 PM (Rain 5% • Wind 8 km/h)',
+        speechText: 'Safe to spray between 4 and 6 PM today. Rain chance is 5 percent and wind speed is 8 kilometers per hour.',
+        colField: 'Field Capture',
+        colMoney: 'Decisions & Money',
+        inputTitle: 'Input Check',
+        inputSub: 'Scan Seed / Pesticide Packet',
+        doctorTitle: 'Crop Doctor',
+        doctorSub: 'Leaf Diagnosis + Voice Note',
+        lossTitle: 'Loss Proof',
+        lossSub: '3-Shot Insurance Claim Pack',
+        marketTitle: 'Market Rates',
+        marketSub: 'Mirchi • Guntur ₹18,500/q',
+        expenseTitle: 'Expenses',
+        sprayTitle: 'Spray Window',
+        spraySub: '24h Forecast Summary',
+        dockHome: 'Home',
+        dockQueue: 'Queue'
+      },
+      TE: {
+        locale: 'te-IN',
+        subtitle: 'ట్యాప్ • మాట్లాడు • సాగు',
+        greeting: 'నమస్తే, రైతన్న!',
+        sprayBanner: '🟢 పిచికారీకి అనుకూలం: 4–6 PM (వర్షం 5% • గాలి 8 km/h)',
+        speechText: 'ఈరోజు సాయంత్రం 4 నుండి 6 గంటల వరకు పిచికారీ చేయడానికి సురక్షితం. వర్షం 5 శాతం, గాలి 8 కిలోమీటర్లు.',
+        colField: 'పంట నమోదు',
+        colMoney: 'ధరలు & ఖర్చులు',
+        inputTitle: 'విత్తన తనిఖీ',
+        inputSub: 'విత్తనం / మందు ప్యాకెట్ స్కాన్',
+        doctorTitle: 'పంట డాక్టర్',
+        doctorSub: 'ఆకు పరీక్ష + వాయిస్ నోట్',
+        lossTitle: 'నష్ట పరిహారం',
+        lossSub: '3-ఫోటో బీమా క్లెయిమ్ ప్యాక్',
+        marketTitle: 'మండీ ధరలు',
+        marketSub: 'మిర్చి • గుంటూరు ₹18,500/క్విం',
+        expenseTitle: 'ఖర్చులు',
+        sprayTitle: 'స్ప్రే సమయం',
+        spraySub: '24 గం. వాతావరణ వివరాలు',
+        dockHome: 'హోమ్',
+        dockQueue: 'క్యూ'
+      },
+      HI: {
+        locale: 'hi-IN',
+        subtitle: 'टैप • बोलें • खेती',
+        greeting: 'नमस्ते, किसान भाई!',
+        sprayBanner: '🟢 छिड़काव सुरक्षित: 4–6 PM (बारिश 5% • हवा 8 km/h)',
+        speechText: 'आज शाम 4 से 6 बजे तक छिड़काव सुरक्षित है। बारिश की संभावना 5 प्रतिशत और हवा 8 किलोमीटर प्रति घंटा है।',
+        colField: 'खेत रिकॉर्ड',
+        colMoney: 'मंडी व खर्च',
+        inputTitle: 'इनपुट जांच',
+        inputSub: 'बीज / दवाई पैकेट स्कैन',
+        doctorTitle: 'फसल डॉक्टर',
+        doctorSub: 'पत्ती जांच + वॉयस नोट',
+        lossTitle: 'नुकसान प्रमाण',
+        lossSub: '3-फोटो बीमा क्लेम पैक',
+        marketTitle: 'मंडी भाव',
+        marketSub: 'मिर्च • गुंटूर ₹18,500/क्विं',
+        expenseTitle: 'खर्च हिसाब',
+        sprayTitle: 'स्प्रे समय',
+        spraySub: '24 घंटे मौसम सारांश',
+        dockHome: 'होम',
+        dockQueue: 'कतार'
+      }
+    };
+
+    // --- App State ---
+    let langIndex = 0;
+    let isOnline = true;
+    let currentScreen = 'login';
+    let currentGps = '16.3067° N, 80.4365° E (Mocked)';
+    let activeStreams = {};
+    let capturedPhotos = { 'input-check': null, 'crop-doctor': null };
+    let lossShots = [null, null, null];
+    let mediaRecorders = { doctor: null, modal: null };
+    let audioChunks = { doctor: [], modal: [] };
+    let audioStreams = { doctor: null, modal: null };
+    let recognition = null;
+    let priceAlertSet = false;
+
+    // --- DOM Helpers ---
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // --- Queue & Expenses Persistence ---
+    function loadQueue() {
+      try {
+        const raw = localStorage.getItem(QUEUE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveQueue(items) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(items));
+      renderSyncPill();
+      renderQueueList();
+    }
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem(EXPENSE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const defaults = [
+        { id: 1, label: 'Chilli Seeds (Guntur)', amount: 4200, date: 'Season Start' },
+        { id: 2, label: 'DAP & Potash Fertilizer', amount: 5400, date: 'Week 3' },
+        { id: 3, label: 'Drip & Labor', amount: 2800, date: 'Week 6' }
+      ];
+      localStorage.setItem(EXPENSE_KEY, JSON.stringify(defaults));
+      return defaults;
+    }
+
+    function saveExpenses(list) {
+      localStorage.setItem(EXPENSE_KEY, JSON.stringify(list));
+      renderExpenses();
+    }
+
+    function enqueueItem({ type, label, thumbnail = null }) {
+      const queue = loadQueue();
+      const item = {
+        id: 'kt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        type,
+        label,
+        capturedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        gps: currentGps,
+        status: isOnline ? 'DONE' : 'PENDING',
+        thumbnail
+      };
+      queue.unshift(item);
+      saveQueue(queue);
+      return item;
+    }
+
+    // --- Language Switching ---
+    function applyLanguage() {
+      const code = LANGS[langIndex];
+      const t = I18N[code];
+      $('langBtn').textContent = code;
+      $('brandSubtitle').textContent = t.subtitle;
+      $('homeGreeting').textContent = t.greeting;
+      $('sprayBannerText').textContent = t.sprayBanner;
+      $('colFieldLabel').textContent = t.colField;
+      $('colMoneyLabel').textContent = t.colMoney;
+      $('tileInputTitle').textContent = t.inputTitle;
+      $('tileInputSub').textContent = t.inputSub;
+      $('tileDoctorTitle').textContent = t.doctorTitle;
+      $('tileDoctorSub').textContent = t.doctorSub;
+      $('tileLossTitle').textContent = t.lossTitle;
+      $('tileLossSub').textContent = t.lossSub;
+      $('tileMarketTitle').textContent = t.marketTitle;
+      $('tileMarketSub').textContent = t.marketSub;
+      $('tileExpenseTitle').textContent = t.expenseTitle;
+      $('tileSprayTitle').textContent = t.sprayTitle;
+      $('tileSpraySub').textContent = t.spraySub;
+      $('dockHomeLabel').textContent = t.dockHome;
+      $('dockQueueLabel').textContent = t.dockQueue;
+      $('voiceLocaleBadge').textContent = t.locale;
+    }
+
+    $('langBtn').addEventListener('click', () => {
+      langIndex = (langIndex + 1) % LANGS.length;
+      applyLanguage();
+      showToast('Language: ' + LANGS[langIndex]);
+    });
+
+    // --- Navigation ---
+    function navigateTo(screenName) {
+      stopAllCameras();
+      currentScreen = screenName;
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      const target = $('screen-' + screenName);
+      if (target) target.classList.add('active');
+
+      const dock = $('bottomDock');
+      if (screenName === 'login') {
+        dock.classList.add('hidden');
+      } else {
+        dock.classList.remove('hidden');
+      }
+
+      $('dockHomeBtn').classList.toggle('active', screenName === 'home');
+
+      if (screenName === 'loss-proof') {
+        lockGps();
+      }
+    }
+
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.addEventListener('click', () => navigateTo(el.getAttribute('data-nav')));
+    });
+
+    // --- Login Flow ---
+    $('otpBtn').addEventListener('click', () => {
+      const phone = $('phoneInput').value.trim();
+      if (phone.length < 10) {
+        showToast('Enter a 10-digit mobile number or use Guest');
+        return;
+      }
+      $('otpBox').classList.add('visible');
+      showToast('Demo OTP ready: 1234');
+    });
+
+    $('verifyOtpBtn').addEventListener('click', () => {
+      const phone = $('phoneInput').value.trim();
+      $('farmerBadge').textContent = '+91 ' + phone.slice(-4);
+      navigateTo('home');
+      showToast('Signed in with OTP');
+    });
+
+    $('guestBtn').addEventListener('click', () => {
+      $('farmerBadge').textContent = 'Guest Mode';
+      navigateTo('home');
+      showToast('Entered Offline Guest Mode');
+    });
+
+    // --- Speech Synthesis (Spray Advice) ---
+    function speakSprayAdvice() {
+      const t = I18N[LANGS[langIndex]];
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(t.speechText);
+        utter.lang = t.locale;
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+        showToast('🔊 Speaking spray advice...');
+      } else {
+        alert(t.speechText);
+      }
+    }
+
+    $('speakAdviceBtn').addEventListener('click', speakSprayAdvice);
+
+    // --- Geolocation ---
+    function lockGps() {
+      const pill = $('lossGpsPill');
+      if (!navigator.geolocation) {
+        currentGps = '16.3067° N, 80.4365° E (Mocked)';
+        pill.textContent = '📍 GPS: ' + currentGps;
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          currentGps = `${pos.coords.latitude.toFixed(4)}° N, ${pos.coords.longitude.toFixed(4)}° E`;
+          pill.textContent = '📍 GPS Locked: ' + currentGps;
+        },
+        () => {
+          currentGps = '16.3067° N, 80.4365° E (Mocked)';
+          pill.textContent = '📍 GPS: ' + currentGps;
+        },
+        { timeout: 4000 }
+      );
+    }
+
+    // --- Live Camera (getUserMedia + Canvas + File Fallback) ---
+    async function startCamera(moduleId) {
+      const video = $('cam-' + moduleId);
+      const ph = $('ph-' + moduleId);
+      stopCamera(moduleId);
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Camera API unavailable. Use file upload fallback.');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        activeStreams[moduleId] = stream;
+        video.srcObject = stream;
+        video.classList.add('active');
+        ph.style.display = 'none';
+      } catch (err) {
+        showToast('Camera permission denied. Use file upload fallback.');
+      }
+    }
+
+    function stopCamera(moduleId) {
+      const stream = activeStreams[moduleId];
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        delete activeStreams[moduleId];
+      }
+      const video = $('cam-' + moduleId);
+      const ph = $('ph-' + moduleId);
+      if (video) {
+        video.srcObject = null;
+        video.classList.remove('active');
+      }
+      if (ph) ph.style.display = 'block';
+    }
+
+    function stopAllCameras() {
+      Object.keys(activeStreams).forEach((id) => stopCamera(id));
+    }
+
+    function capturePhoto(moduleId) {
+      const video = $('cam-' + moduleId);
+      if (!activeStreams[moduleId] || !video.videoWidth) {
+        showToast('Start camera first or use file upload fallback');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      applyCapturedImage(moduleId, dataUrl);
+    }
+
+    function handleFileFallback(event, moduleId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => applyCapturedImage(moduleId, e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function applyCapturedImage(moduleId, dataUrl) {
+      if (moduleId === 'loss-proof') {
+        const nextIdx = lossShots.findIndex((s) => s === null);
+        if (nextIdx === -1) {
+          showToast('All 3 shots captured! Save Claim Pack.');
+          return;
+        }
+        lossShots[nextIdx] = dataUrl;
+        renderLossShots();
+        showToast(`Captured Shot ${nextIdx + 1} of 3`);
+        return;
+      }
+
+      capturedPhotos[moduleId] = dataUrl;
+      const img = $('prev-' + moduleId);
+      img.src = dataUrl;
+      img.classList.add('visible');
+
+      if (moduleId === 'input-check') {
+        $('inputCheckResult').style.display = 'block';
+      } else if (moduleId === 'crop-doctor') {
+        $('doctorDiagnosisBox').style.display = 'block';
+      }
+      showToast('Photo captured');
+    }
+
+    // --- Save Module Captures ---
+    function saveInputCheck() {
+      const thumb = capturedPhotos['input-check'];
+      const item = enqueueItem({
+        type: 'input_check',
+        label: 'Input Check: Seed/Pesticide Packet',
+        thumbnail: thumb
+      });
+      showToast(`Saved (${item.status})`);
+    }
+
+    function saveCropDoctor() {
+      const thumb = capturedPhotos['crop-doctor'];
+      const item = enqueueItem({
+        type: 'crop_doctor',
+        label: 'Crop Doctor: Leaf Diagnosis + Voice Note',
+        thumbnail: thumb
+      });
+      showToast(`Saved (${item.status})`);
+    }
+
+    function renderLossShots() {
+      const labels = ['1. Field Wide', '2. Crop Close-up', '3. Boundary'];
+      let filled = 0;
+      lossShots.forEach((shot, i) => {
+        const slot = $('shotSlot' + i);
+        if (shot) {
+          filled++;
+          slot.classList.add('filled');
+          slot.innerHTML = `<img src="${shot}" alt="Shot ${i + 1}" /><span>✓ Shot ${i + 1}</span>`;
+        } else {
+          slot.classList.remove('filled');
+          slot.textContent = labels[i];
+        }
+      });
+      $('lossCountBadge').textContent = `${filled} / 3 Shots`;
+    }
+
+    function resetLossShots() {
+      lossShots = [null, null, null];
+      renderLossShots();
+    }
+
+    function saveLossProof() {
+      const filled = lossShots.filter(Boolean).length;
+      if (filled === 0) {
+        showToast('Capture at least 1 shot (3 recommended) first');
+        return;
+      }
+      const item = enqueueItem({
+        type: 'loss_proof',
+        label: `Loss Proof Claim (${filled}/3 Shots)`,
+        thumbnail: lossShots.find(Boolean)
+      });
+      resetLossShots();
+      showToast(`Loss Proof saved (${item.status})`);
+    }
+
+    // --- Live Voice Recording (MediaRecorder) ---
+    async function startAudioRecording(target) {
+      const statusEl = target === 'doctor' ? $('recStatusDoctor') : $('recStatusModal');
+      const startBtn = target === 'doctor' ? $('recStartDoctor') : $('recStartModal');
+      const stopBtn = target === 'doctor' ? $('recStopDoctor') : $('recStopModal');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        statusEl.textContent = 'MediaRecorder unavailable on this browser.';
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioStreams[target] = stream;
+        audioChunks[target] = [];
+        const recorder = new MediaRecorder(stream);
+        mediaRecorders[target] = recorder;
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks[target].push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(audioChunks[target], { type: recorder.mimeType || 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          const player = target === 'doctor' ? $('audioPlayerDoctor') : $('audioPlayerModal');
+          player.src = url;
+          player.style.display = 'block';
+          statusEl.textContent = 'Voice clip ready — press play to review';
+          statusEl.classList.remove('recording');
+          if (audioStreams[target]) {
+            audioStreams[target].getTracks().forEach((t) => t.stop());
+            audioStreams[target] = null;
+          }
+        };
+
+        recorder.start();
+        statusEl.textContent = '🔴 Recording live audio...';
+        statusEl.classList.add('recording');
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+      } catch (err) {
+        statusEl.textContent = 'Microphone permission denied.';
+      }
+    }
+
+    function stopAudioRecording(target) {
+      const startBtn = target === 'doctor' ? $('recStartDoctor') : $('recStartModal');
+      const stopBtn = target === 'doctor' ? $('recStopDoctor') : $('recStopModal');
+      const rec = mediaRecorders[target];
+      if (rec && rec.state !== 'inactive') {
+        rec.stop();
+      }
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    // --- Market Rates & Expenses ---
+    function togglePriceAlert() {
+      priceAlertSet = !priceAlertSet;
+      const btn = $('priceAlertBtn');
+      if (priceAlertSet) {
+        btn.textContent = '✅ Price Alert Active (₹19,000/q)';
+        btn.classList.remove('btn-amber');
+        btn.classList.add('btn-safe');
+        showToast('Alert set for Mirchi ≥ ₹19,000/q');
+      } else {
+        btn.textContent = '🔔 Set Price Alert (₹19,000/q)';
+        btn.classList.remove('btn-safe');
+        btn.classList.add('btn-amber');
+        showToast('Price alert removed');
+      }
+    }
+
+    function addQuickSprayExpense(fromVoice = false) {
+      const expenses = loadExpenses();
+      expenses.unshift({
+        id: Date.now(),
+        label: fromVoice ? 'Spray Expense (Voice)' : 'Quick Spray Expense',
+        amount: 1500,
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveExpenses(expenses);
+      enqueueItem({
+        type: 'expense',
+        label: 'Expense: ₹1,500 Spray'
+      });
+      showToast('Added ₹1,500 spray expense');
+    }
+
+    function renderExpenses() {
+      const expenses = loadExpenses();
+      const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+      const formatted = '₹' + total.toLocaleString('en-IN');
+      $('expenseTotalDisplay').textContent = formatted;
+      $('homeSeasonTotal').textContent = formatted;
+
+      $('expenseList').innerHTML = expenses
+        .map(
+          (e) => `
+          <div class="expense-list-item">
+            <div>
+              <div>${e.label}</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">${e.date}</div>
+            </div>
+            <div style="color:var(--primary-dark);">₹${e.amount.toLocaleString('en-IN')}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    // --- Voice Intent Router (SpeechRecognition + Chips + Manual) ---
+    function openVoiceModal() {
+      $('voiceOverlay').classList.add('open');
+    }
+
+    function closeVoiceModal() {
+      stopSpeechRecognition();
+      $('voiceOverlay').classList.remove('open');
+    }
+
+    function routeVoiceIntent(text) {
+      const q = (text || '').toLowerCase().trim();
+      if (!q) return;
+      $('voiceTranscript').textContent = `Heard: "${text}"`;
+
+      if (q.includes('expense') || q.includes('kharchu') || q.includes('money') || q.includes('1500')) {
+        addQuickSprayExpense(true);
+        closeVoiceModal();
+        navigateTo('expenses');
+        return;
+      }
+      if (q.includes('leaf') || q.includes('crop') || q.includes('aaku') || q.includes('doctor')) {
+        closeVoiceModal();
+        navigateTo('crop-doctor');
+        showToast('Opened Crop Doctor');
+        return;
+      }
+      if (q.includes('mandi') || q.includes('rate') || q.includes('price') || q.includes('market')) {
+        closeVoiceModal();
+        navigateTo('market-rates');
+        showToast('Opened Market Rates');
+        return;
+      }
+      if (q.includes('loss') || q.includes('claim') || q.includes('proof')) {
+        closeVoiceModal();
+        navigateTo('loss-proof');
+        showToast('Opened Loss Proof');
+        return;
+      }
+
+      showToast('No matching intent — try expense, leaf, mandi, or loss');
+    }
+
+    function submitManualIntent() {
+      const input = $('manualVoiceInput');
+      if (!input.value.trim()) return;
+      routeVoiceIntent(input.value);
+      input.value = '';
+    }
+
+    function startSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        $('voiceTranscript').textContent = 'SpeechRecognition unavailable. Use Quick Demo Chips or type below.';
+        return;
+      }
+      stopSpeechRecognition();
+      recognition = new SR();
+      recognition.lang = I18N[LANGS[langIndex]].locale;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      $('voiceTranscript').textContent = `Listening (${recognition.lang})...`;
+      $('listenBtn').textContent = '🎙️ Listening...';
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map((r) => r[0].transcript)
+          .join(' ');
+        $('voiceTranscript').textContent = transcript;
+        if (event.results[0].isFinal) {
+          routeVoiceIntent(transcript);
+        }
+      };
+
+      recognition.onerror = () => {
+        $('voiceTranscript').textContent = 'Speech unavailable or mic blocked. Use Quick Demo Chips or text input.';
+        $('listenBtn').textContent = '🎙️ Listen (Speech)';
+      };
+
+      recognition.onend = () => {
+        $('listenBtn').textContent = '🎙️ Listen (Speech)';
+      };
+
+      recognition.start();
+    }
+
+    function stopSpeechRecognition() {
+      if (recognition) {
+        try { recognition.stop(); } catch {}
+        recognition = null;
+      }
+      $('listenBtn').textContent = '🎙️ Listen (Speech)';
+    }
+
+    $('dockMicBtn').addEventListener('click', openVoiceModal);
+
+    // --- Offline Queue Drawer & Sync / Delete Guard ---
+    function openQueueDrawer() {
+      renderQueueList();
+      $('queueOverlay').classList.add('open');
+    }
+
+    function closeQueueDrawer() {
+      $('queueOverlay').classList.remove('open');
+    }
+
+    $('syncPill').addEventListener('click', openQueueDrawer);
+    $('dockQueueBtn').addEventListener('click', openQueueDrawer);
+
+    function renderSyncPill() {
+      const queue = loadQueue();
+      const pendingCount = queue.filter((i) => i.status !== 'DONE').length;
+      const pill = $('syncPill');
+      pill.classList.remove('pending', 'offline-pending');
+
+      if (pendingCount === 0) {
+        pill.textContent = isOnline ? '🟢 Synced' : '🟡 Offline';
+      } else {
+        pill.textContent = (isOnline ? '🟡 ' : '🔴 ') + pendingCount + ' Pending';
+        pill.classList.add(isOnline ? 'pending' : 'offline-pending');
+      }
+    }
+
+    function syncAllPending() {
+      const queue = loadQueue();
+      let changed = false;
+      const updated = queue.map((item) => {
+        if (item.status !== 'DONE') {
+          changed = true;
+          return { ...item, status: 'DONE' };
+        }
+        return item;
+      });
+      if (changed) saveQueue(updated);
+      return changed;
+    }
+
+    function toggleNetwork() {
+      isOnline = !isOnline;
+      const btn = $('networkToggleBtn');
+      if (isOnline) {
+        btn.textContent = 'Network: ONLINE';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-safe');
+        const synced = syncAllPending();
+        showToast(synced ? 'Back ONLINE — pending items synced!' : 'Network: ONLINE');
+      } else {
+        btn.textContent = 'Network: OFFLINE';
+        btn.classList.remove('btn-safe');
+        btn.classList.add('btn-danger');
+        showToast('Network: OFFLINE — captures will queue as PENDING');
+      }
+      renderSyncPill();
+    }
+
+    function retrySync() {
+      if (!isOnline) {
+        showToast('Currently OFFLINE. Toggle Network: ONLINE to sync.');
+        return;
+      }
+      const synced = syncAllPending();
+      showToast(synced ? 'All pending items synced!' : 'Everything already synced');
+    }
+
+    function deleteQueueItem(id) {
+      const queue = loadQueue();
+      const target = queue.find((item) => item.id === id);
+      if (!target) return;
+
+      // Strict Delete Guard
+      if (target.type === 'loss_proof' && target.status !== 'DONE') {
+        alert('Delete guard: unsynced Loss Proof cannot be deleted.');
+        return;
+      }
+
+      saveQueue(queue.filter((item) => item.id !== id));
+      showToast('Item removed from queue');
+    }
+
+    function renderQueueList() {
+      const queue = loadQueue();
+      const container = $('queueList');
+      if (queue.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);font-weight:700;">Queue is empty. Captures appear here.</div>';
+        return;
+      }
+
+      container.innerHTML = queue
+        .map((item) => {
+          const thumbHtml = item.thumbnail
+            ? `<img class="queue-thumb" src="${item.thumbnail}" alt="Thumbnail" />`
+            : `<div class="queue-thumb">${item.type === 'expense' ? '💰' : '📄'}</div>`;
+          return `
+            <div class="queue-item">
+              ${thumbHtml}
+              <div class="queue-info">
+                <div class="queue-label">${item.label}</div>
+                <div class="queue-meta">${item.capturedAt} • ${item.gps}</div>
+                <span class="status-badge status-${item.status}">${item.status}</span>
+              </div>
+              <button class="del-btn" type="button" onclick="deleteQueueItem('${item.id}')" aria-label="Delete item">🗑️</button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // --- Init ---
+    applyLanguage();
+    renderExpenses();
+    renderSyncPill();
+    renderLossShots();
+  </script>
+</body>
+</html>
